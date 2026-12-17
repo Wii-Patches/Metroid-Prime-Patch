@@ -1,15 +1,16 @@
 """Shared pieces of the Classic Controller and GameCube controller builders for Metroid Prime series."""
+
 import os
 import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import asm
 from ops import Hook
 
 REGION_SITES = {
-    'R3IJ01': dict(
+    "R3IJ01": dict(
         sigettype=0x8049B3F8,
         stb=0x804886CC,
         addi=0x804886D0,
@@ -25,7 +26,7 @@ REGION_SITES = {
         bl_op=0x4BFFEF19,
         b_op=0x48000008,
     ),
-    'R32J01': dict(
+    "R32J01": dict(
         sigettype=0x8049B280,
         stb=0x80488554,
         addi=0x80488558,
@@ -41,7 +42,7 @@ REGION_SITES = {
         bl_op=0x4BFFEF19,
         b_op=0x48000008,
     ),
-    'RM3E01': dict(
+    "RM3E01": dict(
         sigettype=0x804EADD0,
         stb=0x804D9C1C,
         addi=0x804D9C20,
@@ -57,7 +58,7 @@ REGION_SITES = {
         bl_op=0x4BFFEF2D,
         b_op=0x48000008,
     ),
-    'RM3P01': dict(
+    "RM3P01": dict(
         sigettype=0x804ECADC,
         stb=0x804DB928,
         addi=0x804DB92C,
@@ -74,7 +75,7 @@ REGION_SITES = {
         b_op=0x48000008,
     ),
     # Metroid Prime Trilogy (USA) - Main & Games
-    'R3ME01': dict(
+    "R3ME01": dict(
         sigettype=0x8049AB8C,
         stb=0x80487E60,
         addi=0x80487E64,
@@ -90,7 +91,7 @@ REGION_SITES = {
         bl_op=0x4BFFEF19,
         b_op=0x48000008,
     ),
-    'R3ME01_mp1': dict(
+    "R3ME01_mp1": dict(
         sigettype=0x803CC288,
         stb=0x803BD850,
         addi=0x803BD854,
@@ -106,7 +107,7 @@ REGION_SITES = {
         bl_op=0x4BFFEF19,
         b_op=0x48000008,
     ),
-    'R3ME01_mp2': dict(
+    "R3ME01_mp2": dict(
         sigettype=0x803FEFA0,
         stb=0x803F0638,
         addi=0x803F063C,
@@ -122,7 +123,7 @@ REGION_SITES = {
         bl_op=0x4BFFEF19,
         b_op=0x48000008,
     ),
-    'R3ME01_mp3': dict(
+    "R3ME01_mp3": dict(
         sigettype=0x804ECBE0,
         stb=0x804D9EB4,
         addi=0x804D9EB8,
@@ -139,7 +140,7 @@ REGION_SITES = {
         b_op=0x48000008,
     ),
     # Metroid Prime Trilogy (Europe) - Main & Games
-    'R3MP01': dict(
+    "R3MP01": dict(
         sigettype=0x8049BCF8,
         stb=0x80488924,
         addi=0x80488928,
@@ -155,9 +156,9 @@ REGION_SITES = {
         bl_op=0x4BFFE9B9,
         b_op=0x48000010,
         ring_op=0x881A013B,
-        ring_src='gc_synth_pal_mpt.s',
+        ring_src="gc_synth_pal_mpt.s",
     ),
-    'R3MP01_mp1': dict(
+    "R3MP01_mp1": dict(
         sigettype=0x803CD84C,
         stb=0x803BE76C,
         addi=0x803BE770,
@@ -173,9 +174,9 @@ REGION_SITES = {
         bl_op=0x4BFFE9B9,
         b_op=0x48000010,
         ring_op=0x881A013B,
-        ring_src='gc_synth_pal_mpt.s',
+        ring_src="gc_synth_pal_mpt.s",
     ),
-    'R3MP01_mp2': dict(
+    "R3MP01_mp2": dict(
         sigettype=0x8040312C,
         stb=0x803F411C,
         addi=0x803F4120,
@@ -191,9 +192,9 @@ REGION_SITES = {
         bl_op=0x4BFFE9B9,
         b_op=0x48000010,
         ring_op=0x881A013B,
-        ring_src='gc_synth_pal_mpt.s',
+        ring_src="gc_synth_pal_mpt.s",
     ),
-    'R3MP01_mp3': dict(
+    "R3MP01_mp3": dict(
         sigettype=0x804ED81C,
         stb=0x804DA448,
         addi=0x804DA44C,
@@ -209,22 +210,59 @@ REGION_SITES = {
         bl_op=0x4BFFE9B9,
         b_op=0x48000010,
         ring_op=0x881A013B,
-        ring_src='gc_synth_pal_mpt.s',
+        ring_src="gc_synth_pal_mpt.s",
     ),
 }
 
 # Wii Remote / Nunchuk button bits (WPAD)
-WM = dict(WM_LEFT=0x0001, WM_RIGHT=0x0002, WM_DOWN=0x0004, WM_UP=0x0008, WM_PLUS=0x0010,
-          WM_2=0x0100, WM_1=0x0200, WM_B=0x0400, WM_A=0x0800, WM_MINUS=0x1000,
-          WM_Z=0x2000, WM_C=0x4000, WM_HOME=0x8000)
+WM = dict(
+    WM_LEFT=0x0001,
+    WM_RIGHT=0x0002,
+    WM_DOWN=0x0004,
+    WM_UP=0x0008,
+    WM_PLUS=0x0010,
+    WM_2=0x0100,
+    WM_1=0x0200,
+    WM_B=0x0400,
+    WM_A=0x0800,
+    WM_MINUS=0x1000,
+    WM_Z=0x2000,
+    WM_C=0x4000,
+    WM_HOME=0x8000,
+)
 # Classic Controller button bits (WPAD)
-CC = dict(CC_UP=0x0001, CC_LEFT=0x0002, CC_ZR=0x0004, CC_X=0x0008, CC_A=0x0010, CC_Y=0x0020,
-          CC_B=0x0040, CC_ZL=0x0080, CC_R=0x0200, CC_PLUS=0x0400, CC_HOME=0x0800,
-          CC_MINUS=0x1000, CC_L=0x2000, CC_DOWN=0x4000, CC_RIGHT=0x8000)
+CC = dict(
+    CC_UP=0x0001,
+    CC_LEFT=0x0002,
+    CC_ZR=0x0004,
+    CC_X=0x0008,
+    CC_A=0x0010,
+    CC_Y=0x0020,
+    CC_B=0x0040,
+    CC_ZL=0x0080,
+    CC_R=0x0200,
+    CC_PLUS=0x0400,
+    CC_HOME=0x0800,
+    CC_MINUS=0x1000,
+    CC_L=0x2000,
+    CC_DOWN=0x4000,
+    CC_RIGHT=0x8000,
+)
 # GameCube pad button bits (PAD)
-PAD = dict(PAD_LEFT=0x0001, PAD_RIGHT=0x0002, PAD_DOWN=0x0004, PAD_UP=0x0008, PAD_Z=0x0010,
-           PAD_R=0x0020, PAD_L=0x0040, PAD_A=0x0100, PAD_B=0x0200, PAD_X=0x0400, PAD_Y=0x0800,
-           PAD_START=0x1000)
+PAD = dict(
+    PAD_LEFT=0x0001,
+    PAD_RIGHT=0x0002,
+    PAD_DOWN=0x0004,
+    PAD_UP=0x0008,
+    PAD_Z=0x0010,
+    PAD_R=0x0020,
+    PAD_L=0x0040,
+    PAD_A=0x0100,
+    PAD_B=0x0200,
+    PAD_X=0x0400,
+    PAD_Y=0x0800,
+    PAD_START=0x1000,
+)
 
 PTR_X = 0.00065
 PTR_Y = -0.00070
@@ -232,9 +270,9 @@ PTR_Y = -0.00070
 
 def read(name):
     out = []
-    for line in open(os.path.join(HERE, name)).read().split('\n'):
-        out.append(read(line.split()[1]) if line.startswith('#include ') else line)
-    return '\n'.join(out)
+    for line in open(os.path.join(HERE, name)).read().split("\n"):
+        out.append(read(line.split()[1]) if line.startswith("#include ") else line)
+    return "\n".join(out)
 
 
 def decode_branch(word, at):
@@ -246,36 +284,42 @@ def decode_branch(word, at):
 
 def sites(region, dol):
     cfg = REGION_SITES[region]
-    out = {k: cfg[k] for k in ('stb', 'addi', 'bl', 'b')}
-    w = {k: struct.unpack('>I', dol.read(a, 4))[0] for k, a in out.items()}
-    if w['stb'] != cfg['stb_op'] or w['addi'] != cfg['addi_op']:
-        raise SystemExit('%s: sample hook sites are 0x%08X 0x%08X (expected 0x%08X 0x%08X)' % (
-            region, w['stb'], w['addi'], cfg['stb_op'], cfg['addi_op']))
-    if (w['bl'] >> 26) != 18 or not (w['bl'] & 1) or (w['b'] >> 26) != 18 or (w['b'] & 1):
-        raise SystemExit('%s: pointer hook sites are not bl / b' % region)
+    out = {k: cfg[k] for k in ("stb", "addi", "bl", "b")}
+    w = {k: struct.unpack(">I", dol.read(a, 4))[0] for k, a in out.items()}
+    if w["stb"] != cfg["stb_op"] or w["addi"] != cfg["addi_op"]:
+        raise SystemExit(
+            "%s: sample hook sites are 0x%08X 0x%08X (expected 0x%08X 0x%08X)"
+            % (region, w["stb"], w["addi"], cfg["stb_op"], cfg["addi_op"])
+        )
+    if (w["bl"] >> 26) != 18 or not (w["bl"] & 1) or (w["b"] >> 26) != 18 or (w["b"] & 1):
+        raise SystemExit("%s: pointer hook sites are not bl / b" % region)
     return out, w
 
 
-def pointer_source(marker, prologue='', epilogue=''):
-    return (prologue + read('pointer.s').replace('MARKER', str(marker)).replace('PTR_X', repr(PTR_X)).replace(
-        'PTR_Y', repr(PTR_Y)) + epilogue)
+def pointer_source(marker, prologue="", epilogue=""):
+    return (
+        prologue
+        + read("pointer.s").replace("MARKER", str(marker)).replace("PTR_X", repr(PTR_X)).replace("PTR_Y", repr(PTR_Y))
+        + epilogue
+    )
 
 
 def hook(site, orig, base, source, syms, consts, note):
-    words = asm.words(asm.assemble(read('macros.s') + source, base, syms, consts)) + [0]
+    words = asm.words(asm.assemble(read("macros.s") + source, base, syms, consts)) + [0]
     return Hook(site, orig, words, base, note=note), (len(words) * 4 + 15) & ~15
 
 
 def gc_extra_sites(region, dol):
     cfg = REGION_SITES[region]
-    out = {k: cfg[k] for k in ('probe', 'ring')}
-    w = {k: struct.unpack('>I', dol.read(a, 4))[0] for k, a in out.items()}
-    exp_ring = cfg.get('ring_op', 0x881F010F)
-    if w['probe'] != 0x9421FFF0 or w['ring'] != exp_ring:
-        raise SystemExit('%s: probe / ring sites are 0x%08X 0x%08X (expected 0x%08X 0x%08X)' % (
-            region, w['probe'], w['ring'], 0x9421FFF0, exp_ring))
+    out = {k: cfg[k] for k in ("probe", "ring")}
+    w = {k: struct.unpack(">I", dol.read(a, 4))[0] for k, a in out.items()}
+    exp_ring = cfg.get("ring_op", 0x881F010F)
+    if w["probe"] != 0x9421FFF0 or w["ring"] != exp_ring:
+        raise SystemExit(
+            "%s: probe / ring sites are 0x%08X 0x%08X (expected 0x%08X 0x%08X)"
+            % (region, w["probe"], w["ring"], 0x9421FFF0, exp_ring)
+        )
     return out, w
-
 
 
 # The poller's own state (zero in the injected section): see gc_poll.s.
@@ -283,14 +327,31 @@ PSTATE = 0x80002FE0
 PSTATE_SIZE = 0x20
 
 # OSDisableInterrupts / OSEnableInterrupts / OSRestoreInterrupts, back to back in every DOL
-OS_INTR = [0x7C6000A6, 0x5464045E, 0x7C800124, 0x54638FFE, 0x4E800020,
-           0x7C6000A6, 0x60648000, 0x7C800124, 0x54638FFE, 0x4E800020,
-           0x2C030000, 0x7C8000A6, 0x4182000C, 0x60858000, 0x48000008,
-           0x5485045E, 0x7CA00124, 0x54838FFE, 0x4E800020]
+OS_INTR = [
+    0x7C6000A6,
+    0x5464045E,
+    0x7C800124,
+    0x54638FFE,
+    0x4E800020,
+    0x7C6000A6,
+    0x60648000,
+    0x7C800124,
+    0x54638FFE,
+    0x4E800020,
+    0x2C030000,
+    0x7C8000A6,
+    0x4182000C,
+    0x60858000,
+    0x48000008,
+    0x5485045E,
+    0x7CA00124,
+    0x54838FFE,
+    0x4E800020,
+]
 
 
 def _w(dol, a):
-    return struct.unpack('>I', dol.read(a, 4))[0]
+    return struct.unpack(">I", dol.read(a, 4))[0]
 
 
 def si_syms(region, dol):
@@ -301,26 +362,24 @@ def si_syms(region, dol):
     `lis r5,hi` (+0x1C) / `addi r5,r5,lo` (+0x2C).  The type cache is at +0x18 in si's
     state block (+0 busy channel, +4 SIPOLL shadow).
     """
-    fn = REGION_SITES[region]['sigettype']
+    fn = REGION_SITES[region]["sigettype"]
     head = [_w(dol, fn + 4 * i) for i in range(3)]
     if head != [0x9421FFE0, 0x7C0802A6, 0x90010024]:
-        raise SystemExit('%s: 0x%08X is not SIGetType' % (region, fn))
+        raise SystemExit("%s: 0x%08X is not SIGetType" % (region, fn))
     bl, hi, lo = _w(dol, fn + 0x18), _w(dol, fn + 0x1C), _w(dol, fn + 0x2C)
     if (bl >> 26) != 18 or not bl & 1 or (hi >> 16) != 0x3CA0 or (lo >> 16) != 0x38A5:
-        raise SystemExit('%s: SIGetType at 0x%08X does not have the expected shape' % (region, fn))
+        raise SystemExit("%s: SIGetType at 0x%08X does not have the expected shape" % (region, fn))
     dis = decode_branch(bl, fn + 0x18)
     if [_w(dol, dis + 4 * i) for i in range(len(OS_INTR))] != OS_INTR:
-        raise SystemExit('%s: 0x%08X is not OSDisableInterrupts' % (region, dis))
+        raise SystemExit("%s: 0x%08X is not OSDisableInterrupts" % (region, dis))
     imm = lo & 0xFFFF
     types = (((hi & 0xFFFF) << 16) + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF
-    return {'SIGETTYPE': fn, 'SIBASE': types - 0x18, 'OSDISABLE': dis, 'OSRESTORE': dis + 0x28,
-            'PSTATE': PSTATE}
-
+    return {"SIGETTYPE": fn, "SIBASE": types - 0x18, "OSDISABLE": dis, "OSRESTORE": dis + 0x28, "PSTATE": PSTATE}
 
 
 def _kpad_read(region, dol):
     """KPADRead's first instruction (`stwu r1,-N(r1)`), from the ring hook site."""
-    a = REGION_SITES[region]['ring']
+    a = REGION_SITES[region]["ring"]
     while _w(dol, a) >> 16 != 0x9421:
         a -= 4
     return a
@@ -341,18 +400,18 @@ def frame_site(region, dol):
     for off, base, size, idx in dol.secs:
         if idx >= 7:
             continue
-        ws = struct.unpack('>%dI' % (size // 4), bytes(dol.data[off:off + size]))
+        ws = struct.unpack(">%dI" % (size // 4), bytes(dol.data[off : off + size]))
         for i, w in enumerate(ws):
             if w >> 26 == 18 and w & 1 and decode_branch(w, base + 4 * i) == k:
                 calls.append(base + 4 * i)
     if len(calls) != 1:
-        raise SystemExit('%s: KPADRead (0x%08X) has %d callers' % (region, k, len(calls)))
+        raise SystemExit("%s: KPADRead (0x%08X) has %d callers" % (region, k, len(calls)))
     f = calls[0]
     while _w(dol, f) >> 16 != 0x9421:
         f -= 4
     mr, bl, site = _w(dol, f + 0x30), _w(dol, f + 0x34), _w(dol, f + 0x38)
     if mr & 0xFFE0FFFF != 0x7C601B78 or bl >> 26 != 18 or not bl & 1 or site >> 26 not in (34, 48):
-        raise SystemExit('%s: input update at 0x%08X does not have the expected shape' % (region, f))
+        raise SystemExit("%s: input update at 0x%08X does not have the expected shape" % (region, f))
     return f + 0x38, site
 
 
@@ -371,7 +430,7 @@ def _lis_addis(ws, base_reg=None):
         reg = (w >> 21) & 31
         if base_reg is not None and reg != base_reg:
             continue
-        for x in ws[i + 1:i + 8]:
+        for x in ws[i + 1 : i + 8]:
             if x >> 26 == 14 and (x >> 16) & 31 == reg:
                 imm = x & 0xFFFF
                 out.append((((w & 0xFFFF) << 16) + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF)
@@ -390,7 +449,7 @@ def wpad(region, dol):
     KPADSetConnectCallback: WPAD's callback is then KPAD's handler, which records the
     connection and calls the game.)
     """
-    probe = REGION_SITES[region]['probe']
+    probe = REGION_SITES[region]["probe"]
     ws = [_w(dol, probe + 4 * i) for i in range(24)]
     table = _lis_addi(ws)
     status = None
@@ -399,23 +458,23 @@ def wpad(region, dol):
             status = a & 0xFFFF
             break
     if table is None or status is None:
-        raise SystemExit('%s: WPADProbe at 0x%08X: table %r status %r' % (region, probe, table, status))
+        raise SystemExit("%s: WPADProbe at 0x%08X: table %r status %r" % (region, probe, table, status))
     cb = status - 0x18
     setters = []
     for off, base, size, idx in dol.secs:
         if idx >= 7:
             continue
-        cw = struct.unpack('>%dI' % (size // 4), bytes(dol.data[off:off + size]))
+        cw = struct.unpack(">%dI" % (size // 4), bytes(dol.data[off : off + size]))
         for k in range(len(cw) - 40):
-            if cw[k] >> 16 != 0x9421 or table not in _lis_addis(cw[k:k + 40]):
+            if cw[k] >> 16 != 0x9421 or table not in _lis_addis(cw[k : k + 40]):
                 continue
-            for a, b in zip(cw[k:k + 40], cw[k + 1:k + 40]):
+            for a, b in zip(cw[k : k + 40], cw[k + 1 : k + 40]):
                 if b == 0x4E800020:
                     break
                 if a >> 26 == 32 and b >> 26 == 36 and a & 0x001FFFFF == b & 0x001FFFFF and a & 0xFFFF == cb:
                     setters.append(base + 4 * k)
     if len(setters) != 1:
-        raise SystemExit('%s: WPADSetConnectCallback (swap at +0x%X) found %d times' % (region, cb, len(setters)))
+        raise SystemExit("%s: WPADSetConnectCallback (swap at +0x%X) found %d times" % (region, cb, len(setters)))
     return dict(WTBL=table), dict(WSTAT=status, WCB=cb)
 
 
@@ -438,9 +497,9 @@ def wpad_get_info(region, dol):
         if t == k or _w(dol, t) >> 16 != 0x9421:
             continue
         ws = [_w(dol, t + 4 * i) for i in range(24)]
-        if syms['WTBL'] in _lis_addis(ws) and any(x >> 26 == 32 and x & 0xFFFF == consts['WSTAT'] for x in ws):
+        if syms["WTBL"] in _lis_addis(ws) and any(x >> 26 == 32 and x & 0xFFFF == consts["WSTAT"] for x in ws):
             hits.add(t)
     if len(hits) != 1:
-        raise SystemExit('%s: WPADGetInfoAsync: %d candidates in the input update' % (region, len(hits)))
+        raise SystemExit("%s: WPADGetInfoAsync: %d candidates in the input update" % (region, len(hits)))
     t = hits.pop()
     return t, _w(dol, t)

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Sanity checks on tools/prebuilt/*.json."""
+
 import os
 import sys
 
@@ -11,8 +12,8 @@ from ops import Hook
 from regions import REGIONS
 
 WINDOWS = {
-    'cc': (CC_BASE, CC_END),
-    'gc': (GC_BASE, GC_END),
+    "cc": (CC_BASE, CC_END),
+    "gc": (GC_BASE, GC_END),
 }
 
 
@@ -25,10 +26,17 @@ def check_feature(name, region):
             tramps.append((op.tramp, op.tramp + len(op.payload) * 4))
     tramps.sort()
     for a, b in tramps:
-        assert a >= base and b <= end, '%s %s: hook [0x%X, 0x%X] exceeds window [0x%X, 0x%X]' % (name, region, a, b, base, end)
+        assert a >= base and b <= end, "%s %s: hook [0x%X, 0x%X] exceeds window [0x%X, 0x%X]" % (
+            name,
+            region,
+            a,
+            b,
+            base,
+            end,
+        )
     for i in range(len(tramps) - 1):
-        assert tramps[i][1] <= tramps[i + 1][0], '%s %s: overlapping hooks at 0x%X' % (name, region, tramps[i][1])
-    print('OK: %s %s (%d ops)' % (name, region, len(f.ops)))
+        assert tramps[i][1] <= tramps[i + 1][0], "%s %s: overlapping hooks at 0x%X" % (name, region, tramps[i][1])
+    print("OK: %s %s (%d ops)" % (name, region, len(f.ops)))
 
 
 def main():
@@ -38,5 +46,5 @@ def main():
                 check_feature(name, region)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
